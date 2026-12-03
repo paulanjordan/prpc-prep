@@ -109,6 +109,38 @@ function schedule(s, r) {
 }
 const ivlLabel = d => d === 0 ? "<10 min" : d < 30 ? d + "d" : Math.round(d / 30) + "mo";
 
+/* ---------- icons & rings ---------- */
+const sv = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  chev: sv('<path d="m9 6 6 6-6 6"/>'),
+  close: sv('<path d="M6 6l12 12M18 6 6 18"/>'),
+  flag: sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  grid: sv('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'),
+  check: sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  x: sv('<path d="M7 7l10 10M17 7 7 17"/>'),
+  clock: sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'),
+  pen: sv('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  cards: sv('<rect x="3" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h10.5A2.5 2.5 0 0 1 21 6.5V17"/>'),
+  refresh: sv('<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/>'),
+  shuffle: sv('<path d="M3 6h3.5c4 0 5 12 9 12H21M3 18h3.5c1.6 0 2.7-1.9 3.6-4.2M14 9.7C14.9 7.6 16 6 17.5 6H21M18 3l3 3-3 3M18 15l3 3-3 3"/>'),
+  case: sv('<path d="M6 3v6a4 4 0 0 0 8 0V3M6 3H4.5M14 3h1.5M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>'),
+  plus: sv('<path d="M12 5v14M5 12h14"/>'),
+  half: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12h8.5"/>'),
+  book: sv('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5"/>'),
+  flame: sv('<path d="M12 21c-3.9 0-7-2.9-7-6.6 0-3.3 2.4-5.4 4.1-7.5.6 1.6 1.6 2.6 2.9 3.1C11.6 6.7 13 4.3 15.4 3c-.3 2.8 3.6 5.4 3.6 10.4 0 4.3-3 7.6-7 7.6z"/>'),
+  spark: sv('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'),
+  tap: sv('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v1m0 0a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1.2a5 5 0 0 1-3.9-1.9L4 15.2a1.6 1.6 0 0 1 2.4-2.1L9 15"/>'),
+  gear: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+};
+function ring(pct, size, stroke, label, sub, cls = "") {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, pct || 0)));
+  return `<div class="ring ${cls}" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" aria-hidden="true">
+    <circle class="trk" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${stroke}"/>
+    <circle class="val" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/></svg>
+    <div class="lbl"><b>${label}</b>${sub ? `<span>${sub}</span>` : ""}</div></div>`;
+}
+
+
 /* ---------- plan ---------- */
 function planInfo() {
   const exam = dayNum(S.set.examDate), t = today(), left = exam - t;
@@ -153,53 +185,76 @@ const go = h => { if (location.hash === "#" + h) route(); else location.hash = h
 /* ---------- Today ---------- */
 function viewToday() {
   const p = planInfo(), ds = dayStat(), cc = cardCounts(), all = domStats(), miss = missIds().length;
-  const qGoal = S.set.dailyQ, cardGoal = cc.due + Math.min(cc.nw, cc.newLeft) + (ds.c || 0);
+  const qGoal = S.set.dailyQ, qDone = ds.q || 0, cDone = ds.c || 0;
+  const cardsLeft = cc.due + Math.min(cc.nw, cc.newLeft), cardGoal = cardsLeft + cDone;
   const unseen = all.n - all.seen, pace = p.left > 0 ? Math.ceil(unseen / p.left) : unseen;
-  const sk = streak();
-  const focus = p.block && p.block.d.length ? p.block.d : null;
-  // 8-week activity heat map
+  const sk = streak(), focus = p.block && p.block.d.length ? p.block.d : null;
+  const nQ = Math.max(5, qGoal - qDone);
+  const hr = new Date().getHours(), hello = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  const todayPct = (Math.min(qDone, qGoal) + Math.min(cDone, cardGoal)) / (qGoal + cardGoal || 1);
+  const focusName = focus ? focus.map(c => DN[c]).join(" + ") : null;
+  // one primary action, chosen by what's left today
+  let hero;
+  if (S.cur) hero = { t: "Finish your practice exam", p: `Question ${S.cur.i + 1} of ${S.cur.ids.length} · ${fmt(S.cur.left)} left on the clock`, b: "Resume exam", go: () => beginQuiz(S.cur, true) };
+  else if (qDone < qGoal) hero = { t: focusName ? `This week: ${focusName}` : "Today's practice", p: focusName ? `${nQ} questions from this week's plan, unseen first.` : `${nQ} questions from all 8 domains, unseen first.`, b: `Start ${nQ} questions`,
+    go: () => focus ? startPractice(Q.filter(q => focus.includes(q.d)), nQ, "This week's focus") : startPractice(Q, nQ, "Today's practice") };
+  else if (cardsLeft) hero = { t: "Questions done. Nice work.", p: `${plural(cardsLeft, "flashcard")} left to finish today's goals.`, b: "Review flashcards", go: () => startCards(null) };
+  else hero = { t: "You're done for today", p: "Both goals met. Extra practice is a bonus; rest counts too.", b: "Practice 10 more", go: () => startPractice(Q, 10, "Bonus practice") };
+  // activity map (8 weeks)
   const t = today(), cells = [];
-  for (let i = 55; i >= 0; i--) { const s = S.days[keyFromNum(t - i)]; const n = s ? (s.q || 0) + (s.c || 0) : 0; cells.push(`<i class="${n >= 50 ? "l3" : n >= 20 ? "l2" : n > 0 ? "l1" : ""} ${i === 0 ? "td" : ""}" title="${keyFromNum(t - i)}: ${n}"></i>`); }
+  for (let i = 55; i >= 0; i--) { const s = S.days[keyFromNum(t - i)]; const n = s ? (s.q || 0) + (s.c || 0) : 0; cells.push(`<i class="${n >= 50 ? "l3" : n >= 20 ? "l2" : n > 0 ? "l1" : ""} ${i === 0 ? "td" : ""}" title="${fmtDate(keyFromNum(t - i))}: ${n}"></i>`); }
+  const nowBlock = p.block;
+  const upNext = [
+    !hero.b.startsWith("Review flash") && cardsLeft ? `<button class="mode" id="doC"><span class="ic">${ICON.cards}</span><span><b>Flashcards${cc.due ? `<span class="pill">${cc.due} due</span>` : ""}</b><small>${cc.due} due · ${Math.min(cc.nw, cc.newLeft)} new today</small></span><span class="go">${ICON.chev}</span></button>` : "",
+    miss ? `<button class="mode" id="doM"><span class="ic">${ICON.refresh}</span><span><b>Review misses<span class="pill soft">${miss}</span></b><small>Each one clears when you get it right</small></span><span class="go">${ICON.chev}</span></button>` : "",
+    !S.cur ? `<a class="mode" href="#exam"><span class="ic">${ICON.clock}</span><span><b>Timed practice exam</b><small>${S.ex.length ? `Last: ${S.ex[S.ex.length - 1].score}/${S.ex[S.ex.length - 1].n} on ${esc(S.ex[S.ex.length - 1].date)}` : "150 questions, 4 hours"}</small></span><span class="go">${ICON.chev}</span></a>` : "",
+  ].filter(Boolean).join("");
   app.innerHTML = `<div class="top"><div class="wrap">
-    <h1>PRPC Prep</h1>
-    <p>${p.left > 0 ? `<b>${p.left}</b> days until your exam window (${fmtDate(S.set.examDate)})` : p.left === 0 ? "Exam window opens today. You've got this." : "Exam date has passed. Set your next one in Settings."}</p>
+    <p class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
+    <h1>${hello}</h1>
+    <p>${p.left > 0 ? `<b class="num">${p.left}</b> days until your PRPC window opens on ${fmtDate(S.set.examDate)}.` : p.left === 0 ? "Your exam window opens today. You've got this." : "Your exam date has passed. Set the next one in Settings."}</p>
+  </div></div>
+  <div class="wrap">
+    <div class="sec"><div class="card hero">
+      ${ring(todayPct, 92, 8, Math.round(todayPct * 100) + "%", "today", todayPct >= 1 ? "ok" : "")}
+      <div><h3>${esc(hero.t)}</h3><p>${esc(hero.p)}</p><button class="btn" id="hero">${esc(hero.b)}</button></div>
+    </div></div>
+
+    <div class="goals">
+      <button class="goal" id="gq"><span class="t grow"><b>Questions</b><span class="num">${qDone} of ${qGoal}</span><div class="meter"><i style="width:${Math.min(100, qDone / qGoal * 100)}%"></i></div></span></button>
+      <button class="goal" id="gc"><span class="t grow"><b>Flashcards</b><span class="num">${cDone} of ${cardGoal || 0}</span><div class="meter"><i style="width:${cardGoal ? Math.min(100, cDone / cardGoal * 100) : 100}%"></i></div></span></button>
+    </div>
+    <p class="small muted" style="margin:10px 2px 0">${unseen ? `To see every question before the exam, aim for about <b class="num">${pace} a day</b> (${unseen} unseen).` : "You've seen every question in the bank. Keep up with misses and due cards."}</p>
+
+    ${upNext ? `<div class="sec"><h2>Up next</h2><div class="list">${upNext}</div></div>` : ""}
+
+    <div class="sec"><h2>Study plan</h2><div class="card pad plan-now">
+      <div class="wk">${p.week ? `Week ${p.week} of 12` : "Foundation phase"}</div>
+      <h3>${esc(p.week && nowBlock ? nowBlock.t : "Build your base before the 12-week plan")}</h3>
+      <p class="small muted" style="margin:0">${p.week ? `Week ${p.week} began ${fmtDate(keyFromNum(p.start + (p.week - 1) * 7))}.` : `Your plan starts ${fmtDate(keyFromNum(p.start))}. Until then, work through the bank by domain, starting with the three 20% domains: Physiology, Pathophysiology and Interventions.`}</p>
+      <div class="timeline" aria-label="12-week plan progress">${Array.from({ length: 12 }, (_, i) => `<i class="${i + 1 < p.week ? "done" : i + 1 === p.week ? "now" : ""}"></i>`).join("")}</div>
+      ${p.week && nowBlock && (nowBlock.d.length || nowBlock.act) ? `<div class="row wrapit" style="margin-top:12px">${nowBlock.d.map(c => `<a class="btn sm" href="#quiz/${c}">Quiz ${esc(DN[c])}</a><a class="btn sm alt" href="#guide/${ANCHOR[c]}">Read</a>`).join("")}${nowBlock.act === "exam" ? `<a class="btn sm" href="#exam">Take a timed exam</a>` : nowBlock.act === "miss" ? `<a class="btn sm" href="#quiz/miss">Review misses</a>` : nowBlock.act === "baseline" ? `<a class="btn sm" href="#quiz/baseline">Baseline quiz</a>` : ""}</div>` : ""}
+      <details class="more"><summary>Full 12-week plan</summary><div class="weeks">${PLAN.map((b, i) => {
+        const now = b.w.includes(p.week), past = p.week > Math.max(...b.w);
+        return `<label class="week ${now ? "now" : ""} ${past ? "past" : ""}"><input type="checkbox" data-plan="${i}" ${S.plan[i] ? "checked" : ""}><span><span class="wk">Week ${b.w.length > 1 ? b.w[0] + "–" + b.w[b.w.length - 1] : b.w[0]} · ${fmtDate(keyFromNum(p.start + (b.w[0] - 1) * 7))}</span><br><span class="tx">${esc(b.t)}</span></span></label>`;
+      }).join("")}</div></details>
+    </div></div>
+
     <div class="stats">
       <div class="stat"><b>${sk}</b><span>day streak</span></div>
       <div class="stat"><b>${Math.round(all.seen / all.n * 100)}%</b><span>of bank seen</span></div>
       <div class="stat"><b>${all.seen ? Math.round(all.right / all.seen * 100) + "%" : "–"}</b><span>last-try right</span></div>
-    </div></div></div>
-  <div class="wrap">
-    <div class="sec"><h2>Today's goals</h2><div class="goals">
-      <button class="goal" id="gq"><div class="lbl">Questions</div><b>${ds.q || 0}</b> <span class="muted">/ ${qGoal}</span><div class="meter"><i style="width:${Math.min(100, (ds.q || 0) / qGoal * 100)}%"></i></div></button>
-      <button class="goal" id="gc"><div class="lbl">Flashcards</div><b>${ds.c || 0}</b> <span class="muted">/ ${cardGoal || "–"}</span><div class="meter coral"><i style="width:${cardGoal ? Math.min(100, (ds.c || 0) / cardGoal * 100) : 100}%"></i></div></button>
     </div>
-    <p class="small muted" style="margin:8px 2px 0">${unseen ? `To see every question before the exam, aim for about <b>${pace}/day</b> (${unseen} unseen).` : "You've seen every question in the bank. Keep reviewing misses and due cards."}</p></div>
-
-    <div class="sec modes">
-      ${S.cur ? `<button class="mode hi" id="resume"><span class="ic">⏱</span><span><b>Resume practice exam</b><small>Question ${S.cur.i + 1} of ${S.cur.ids.length} · ${fmt(S.cur.left)} left</small></span><span class="go">›</span></button>` : ""}
-      <button class="mode" id="doQ"><span class="ic">✎</span><span><b>${focus ? "Practice this week's focus" : "Practice a random mix"}</b><small>${focus ? focus.map(c => DN[c]).join(" + ") : "All 8 domains"} · ${Math.max(5, qGoal - (ds.q || 0))} questions</small></span><span class="go">›</span></button>
-      <button class="mode" id="doC" ${cc.due + Math.min(cc.nw, cc.newLeft) ? "" : "disabled"}><span class="ic">🂠</span><span><b>Review flashcards${cc.due ? `<span class="pill">${cc.due} due</span>` : ""}</b><small>${cc.due} due · ${Math.min(cc.nw, cc.newLeft)} new today</small></span><span class="go">›</span></button>
-      <button class="mode" id="doM" ${miss ? "" : "disabled"}><span class="ic">↻</span><span><b>Review my misses${miss ? `<span class="pill">${miss}</span>` : ""}</b><small>${miss ? "Each clears when you get it right" : "Nothing to review yet"}</small></span><span class="go">›</span></button>
-    </div>
-
-    <div class="sec"><h2>Study plan <small>${p.week ? `week ${p.week} of 12` : `starts ${fmtDate(keyFromNum(p.start))}`}</small></h2>
-      ${p.week === 0 ? `<div class="box small"><p><b>Foundation phase.</b> Your 12-week plan begins ${fmtDate(keyFromNum(p.start))}. Until then, work through the bank by domain and build a daily flashcard habit, starting with the high-weight domains: Physiology, Pathophysiology, Interventions (20% each).</p></div>` : ""}
-      <div class="weeks" style="margin-top:10px">${PLAN.map((b, i) => {
-        const now = b.w.includes(p.week), past = p.week > Math.max(...b.w);
-        const from = keyFromNum(p.start + (b.w[0] - 1) * 7);
-        return `<label class="week ${now ? "now" : ""} ${past ? "past" : ""}"><input type="checkbox" data-plan="${i}" ${S.plan[i] ? "checked" : ""}><span><span class="wk">Week ${b.w.length > 1 ? b.w[0] + "–" + b.w[b.w.length - 1] : b.w[0]} · ${fmtDate(from)}${now ? " · NOW" : ""}</span><br><span class="tx">${esc(b.t)}</span>
-        ${now && (b.d.length || b.act) ? `<br><span class="row wrapit" style="margin-top:8px">${b.d.map(c => `<a class="btn sm alt" href="#quiz/${c}">Quiz ${esc(DN[c])}</a><a class="btn sm alt" href="#guide/${ANCHOR[c]}">Read</a>`).join("")}${b.act === "exam" ? `<a class="btn sm" href="#exam">Take a timed exam</a>` : b.act === "miss" ? `<a class="btn sm" href="#quiz/miss">Review misses</a>` : b.act === "baseline" ? `<a class="btn sm" href="#quiz/baseline">Baseline quiz</a>` : ""}</span>` : ""}</span></label>`;
-      }).join("")}</div></div>
 
     <div class="sec"><h2>Mastery by domain</h2>${domBars()}</div>
-    <div class="sec"><h2>Last 8 weeks</h2><div class="heat">${cells.join("")}</div><p class="small muted">Each square is a day: questions + flashcards. Today is outlined.</p></div>
-    <div class="foot">Progress is saved on this device only. Back it up from Settings.<br><button class="link" id="settings">Settings, exam date and backup</button></div>
+    <div class="sec"><h2>Last 8 weeks</h2><div class="card pad"><div class="heat">${cells.join("")}</div><p class="small muted" style="margin:10px 0 0">Each square is a day of questions and flashcards. Today is outlined.</p></div></div>
+    <div class="foot"><button class="link" id="settings">${ICON.gear} Settings, exam date and backup</button><br>Progress is saved on this device only.</div>
   </div>`;
-  $("#gq").onclick = $("#doQ").onclick = () => focus ? startPractice(Q.filter(q => focus.includes(q.d)), Math.max(5, qGoal - (ds.q || 0)), "This week's focus") : startPractice(Q, Math.max(5, qGoal - (ds.q || 0)), "Random mix");
+  $("#hero").onclick = hero.go;
+  $("#gq").onclick = () => focus ? startPractice(Q.filter(q => focus.includes(q.d)), nQ, "This week's focus") : startPractice(Q, nQ, "Today's practice");
   $("#gc").onclick = () => go("cards");
-  $("#doC").onclick = () => startCards(null);
-  $("#doM").onclick = () => startMisses(null);
-  const r = $("#resume"); if (r) r.onclick = () => beginQuiz(S.cur, true);
+  const dc = $("#doC"); if (dc) dc.onclick = () => startCards(null);
+  const dm = $("#doM"); if (dm) dm.onclick = () => startMisses(null);
   app.querySelectorAll("[data-plan]").forEach(c => c.onchange = () => { S.plan[c.dataset.plan] = c.checked; save(); });
   app.querySelectorAll(".drow[data-d]").forEach(b => b.onclick = () => go("quiz/" + b.dataset.d));
   $("#settings").onclick = settingsSheet;
@@ -253,9 +308,9 @@ function viewQuiz(arg) {
   app.innerHTML = `<div class="top"><div class="wrap"><h1>Practice questions</h1><p>${Q.length} questions from your PRPC Quiz bank · ${all.seen} seen · ${miss} to review</p></div></div>
   <div class="wrap">
     <div class="sec modes">
-      <button class="mode" id="mix"><span class="ic">⤨</span><span><b>Random mix</b><small>Questions from every domain</small></span><span class="go">›</span></button>
-      <button class="mode" id="miss" ${miss ? "" : "disabled"}><span class="ic">↻</span><span><b>Review my misses${miss ? `<span class="pill">${miss}</span>` : ""}</b><small>${miss ? "Each one clears when you get it right" : "Nothing to review yet"}</small></span><span class="go">›</span></button>
-      <button class="mode" id="cases"><span class="ic">⚕</span><span><b>Case questions only</b><small>${Q.filter(q => q.c).length} patient scenarios, 25–30% of the real exam</small></span><span class="go">›</span></button>
+      <button class="mode" id="mix"><span class="ic">${ICON.shuffle}</span><span><b>Random mix</b><small>Questions from every domain</small></span><span class="go">${ICON.chev}</span></button>
+      <button class="mode" id="miss" ${miss ? "" : "disabled"}><span class="ic">${ICON.refresh}</span><span><b>Review my misses${miss ? `<span class="pill">${miss}</span>` : ""}</b><small>${miss ? "Each one clears when you get it right" : "Nothing to review yet"}</small></span><span class="go">${ICON.chev}</span></button>
+      <button class="mode" id="cases"><span class="ic">${ICON.case}</span><span><b>Case questions only</b><small>${Q.filter(q => q.c).length} patient scenarios, 25–30% of the real exam</small></span><span class="go">${ICON.chev}</span></button>
     </div>
     <div class="sec"><h2>By domain</h2>${domBars()}</div>
   </div>`;
@@ -303,12 +358,12 @@ function viewExam() {
   app.innerHTML = `<div class="top"><div class="wrap"><h1>Mock exam</h1><p>150 questions · 4 hours · weighted like the PRPC blueprint</p></div></div>
   <div class="wrap">
     <div class="sec modes">
-      ${S.cur ? `<button class="mode hi" id="resume"><span class="ic">⏱</span><span><b>Resume exam in progress</b><small>Question ${S.cur.i + 1} of ${S.cur.ids.length} · ${fmt(S.cur.left)} left</small></span><span class="go">›</span></button>` : ""}
-      <button class="mode" id="full"><span class="ic">⏱</span><span><b>Full 150-question exam</b><small>${DOMS.map(d => d[2] + " " + d[1]).join(", ")}</small></span><span class="go">›</span></button>
-      <button class="mode" id="half"><span class="ic">◔</span><span><b>Half exam: 75 questions, 2 hours</b><small>Same weighting, half the length</small></span><span class="go">›</span></button>
+      ${S.cur ? `<button class="mode hi" id="resume"><span class="ic">${ICON.clock}</span><span><b>Resume exam in progress</b><small>Question ${S.cur.i + 1} of ${S.cur.ids.length} · ${fmt(S.cur.left)} left</small></span><span class="go">${ICON.chev}</span></button>` : ""}
+      <button class="mode" id="full"><span class="ic">${ICON.clock}</span><span><b>Full 150-question exam</b><small>${DOMS.map(d => d[2] + " " + d[1]).join(", ")}</small></span><span class="go">${ICON.chev}</span></button>
+      <button class="mode" id="half"><span class="ic">${ICON.half}</span><span><b>Half exam: 75 questions, 2 hours</b><small>Same weighting, half the length</small></span><span class="go">${ICON.chev}</span></button>
     </div>
     <div class="box small"><p><b>Real exam facts:</b> 150 four-option items in 240 minutes (~1.6 min each). 25–30% are patient cases. You can flag and return. The clock keeps running during restroom breaks. The passing score isn't published; you get percent correct by domain.</p></div>
-    <div class="sec"><h2>History</h2>${h.length ? `<div class="hist">${h.map(e => `<div><span>${esc(e.date)} · ${e.n} Q · ${fmt(e.used)}</span><b>${e.score}/${e.n} · ${Math.round(e.score / e.n * 100)}%</b></div>`).join("")}</div>` : `<p class="muted small">No exams taken yet. Week 11 of your plan is the time for full timed exams, but an early one makes a good baseline.</p>`}</div>
+    <div class="sec"><h2>History</h2>${h.length ? `<div class="hist card">${h.map(e => `<div><span>${esc(e.date)} · ${e.n} Q · ${fmt(e.used)}</span><b>${e.score}/${e.n} · ${Math.round(e.score / e.n * 100)}%</b></div>`).join("")}</div>` : `<p class="muted small">No exams taken yet. Week 11 of your plan is the time for full timed exams, but an early one makes a good baseline.</p>`}</div>
   </div>`;
   const r = $("#resume"); if (r) r.onclick = () => beginQuiz(S.cur, true);
   $("#full").onclick = () => examSheet(1);
@@ -354,17 +409,21 @@ function render() {
   const s = sess, id = s.ids[s.i], q = BY[id], o = order(id), ex = s.mode === "exam";
   const chosen = s.ans[id], reveal = s.done[id] && (!ex || s.instant);
   const n = s.ids.length, answered = Object.keys(s.ans).length;
-  app.innerHTML = `<div class="qbar"><div class="wrap"><button class="ib" id="quit" aria-label="Exit">✕</button>
-    <span class="ttl">${esc(s.title)} · ${s.i + 1}/${n}</span>
-    ${ex ? `<span class="clock ${s.left < 900 ? "low" : ""}" id="clock">${fmt(s.left)}</span><button class="ib" id="flag" aria-pressed="${s.flags.includes(id)}" aria-label="Flag for review">⚑</button><button class="ib" id="nav" aria-label="All questions">☰</button>` : `<span class="clock">${s.right}✓</span>`}
-    </div></div><div class="prog"><i style="width:${(ex ? answered : s.i + (s.done[id] ? 1 : 0)) / n * 100}%"></i></div>
-    <div class="wrap"><div class="meta"><span class="tag">${esc(DN[q.d])}</span>${q.c ? '<span class="tag case">Case</span>' : '<span class="tag">Recall</span>'}</div>
+  app.innerHTML = `<div class="qbar"><div class="wrap"><button class="ib" id="quit" aria-label="Exit">${ICON.close}</button>
+    <span class="ttl"><b>${esc(s.title)}</b><span>${s.i + 1} of ${n}</span></span>
+    ${ex ? `<span class="clock ${s.left < 900 ? "low" : ""}" id="clock">${fmt(s.left)}</span><button class="ib" id="flag" aria-pressed="${s.flags.includes(id)}" aria-label="Flag for review">${ICON.flag}</button><button class="ib" id="nav" aria-label="All questions">${ICON.grid}</button>` : `<span class="score" aria-label="${s.right} right">${ICON.check}${s.right}</span>`}
+    </div><div class="prog"><i style="width:${(ex ? answered : s.i + (s.done[id] ? 1 : 0)) / n * 100}%"></i></div></div>
+    <div class="wrap"><div class="meta"><span class="tag">${esc(DN[q.d])}</span>${q.c ? '<span class="tag case">Case</span>' : ""}</div>
     <div class="qtext">${esc(q.q)}</div>
-    <div class="opts">${o.map((k, i) => { let cl = ""; if (reveal) { if (k === 0) cl = "ok"; else if (k === chosen) cl = "no"; } else if (k === chosen) cl = "sel";
-      return `<button class="opt ${cl}" data-k="${k}" ${reveal ? "disabled" : ""}><span class="bub">${L[i]}</span><span class="t">${esc(q.o[k])}</span></button>`; }).join("")}</div>
-    ${reveal ? `<div class="fb ${chosen === 0 ? "good" : "bad"}"><div class="v">${chosen === 0 ? "Correct" : "Not quite: the answer is " + L[o.indexOf(0)]}</div><p>${esc(q.e)}</p>${q.v ? `<div class="verify"><b>Verify:</b> ${esc(q.v)}</div>` : ""}<p class="small" style="margin-top:8px"><a href="#guide/${ANCHOR[q.d]}" id="rdg">Open the ${esc(DN[q.d])} section of the guide</a></p></div>` : ""}
+    <div class="opts" role="group" aria-label="Answer options">${o.map((k, i) => {
+      let cl = "", mark = "";
+      if (reveal) { if (k === 0) { cl = "ok"; mark = ICON.check; } else if (k === chosen) { cl = "no"; mark = ICON.x; } else cl = "dim"; }
+      else if (k === chosen) cl = "sel";
+      return `<button class="opt ${cl}" data-k="${k}" ${reveal ? "disabled" : ""}><span class="bub">${L[i]}</span><span class="t">${esc(q.o[k])}</span><span class="st">${mark}</span></button>`; }).join("")}</div>
+    ${reveal ? `<div class="fb ${chosen === 0 ? "good" : "bad"}"><div class="v">${chosen === 0 ? ICON.check + "Correct" : ICON.x + "Not quite. The answer is " + L[o.indexOf(0)] + "."}</div><p>${esc(q.e)}</p>${q.v ? `<div class="verify"><b>Verify:</b> ${esc(q.v)}</div>` : ""}<div class="more"><a href="#guide/${ANCHOR[q.d]}" id="rdg">Read the ${esc(DN[q.d])} section</a></div></div>` : ""}
     <div class="dock"><div class="row">${ex ? `<button class="btn alt grow" id="prev" ${s.i ? "" : "disabled"}>Back</button>` : ""}
-      <button class="btn grow" id="next" ${!ex && !reveal ? "disabled" : ""}>${s.i === n - 1 ? (ex ? "Submit exam" : "See results") : "Next"}</button></div></div></div>`;
+      <button class="btn grow" id="next" ${!ex && !reveal ? "disabled" : ""}>${s.i === n - 1 ? (ex ? "Submit exam" : "See results") : "Next"}</button></div>
+      <div class="hint">Press 1–4 to answer · Enter for next</div></div></div>`;
   app.querySelectorAll(".opt").forEach(b => b.onclick = () => pick(+b.dataset.k));
   $("#quit").onclick = quit;
   const rg = $("#rdg"); if (rg) rg.onclick = e => { e.preventDefault(); guidePeek(ANCHOR[q.d]); };
@@ -428,14 +487,15 @@ function finish() {
   save(true); sess = null;
   const pct = ids.length ? Math.round(right.length / ids.length * 100) : 0;
   const weakest = byD.slice().sort((a, b) => a.r / a.t - b.r / b.t)[0];
-  app.innerHTML = `<div class="top"><div class="wrap"><div class="big">${pct}%</div><p>${right.length} of ${ids.length} right${ex ? " · time used " + fmt(total - s.left) : ""}</p></div></div>
-  <div class="wrap"><div class="sec"><h2>By domain</h2><div class="dom">${byD.map(x => `<div class="drow"><span class="nm">${esc(x.n)}</span><span class="pc">${x.r}/${x.t} · ${Math.round(x.r / x.t * 100)}%</span><span class="bar"><i class="a" style="width:${x.r / x.t * 100}%"></i><i class="w" style="width:${(x.t - x.r) / x.t * 100}%"></i></span></div>`).join("")}</div>
+  app.innerHTML = `<div class="top"><div class="wrap"><p class="eyebrow">${ex ? "Exam results" : "Set complete"}</p></div></div>
+  <div class="wrap"><div class="card result">${ring(pct / 100, 96, 9, pct + "%", "", pct >= 70 ? "ok" : "")}<div><h2>${right.length} of ${ids.length} right</h2><p>${ex ? "Time used " + fmt(total - s.left) + ". " : ""}${pct >= 80 ? "Excellent." : pct >= 65 ? "Solid. Review the misses below." : "Every miss is a lesson. Review them below."}</p></div></div><div class="sec"><h2>By domain</h2><div class="dom">${byD.map(x => `<div class="drow"><span class="nm">${esc(x.n)}</span><span class="pc">${x.r}/${x.t} · ${Math.round(x.r / x.t * 100)}%</span><span class="bar"><i class="a" style="width:${x.r / x.t * 100}%"></i><i class="w" style="width:${(x.t - x.r) / x.t * 100}%"></i></span></div>`).join("")}</div>
     ${weakest && byD.length > 1 && weakest.r < weakest.t ? `<p class="small muted">Weakest here: <b>${esc(weakest.n)}</b>. <a href="#guide/${ANCHOR[weakest.c]}">Reread that section</a>.</p>` : ""}</div>
-  ${wrong.length ? `<div class="sec"><h2>Missed (${wrong.length})</h2>${wrong.map(id => { const q = BY[id], a = s.ans[id]; return `<details class="miss"><summary>${esc(q.q)}</summary><div class="body">
-    ${a == null ? '<p class="yours">Not answered</p>' : `<p class="yours">Your answer: ${esc(q.o[a])}</p>`}<p class="right">Correct: ${esc(q.o[0])}</p><p>${esc(q.e)}</p>${q.v ? `<div class="verify"><b>Verify:</b> ${esc(q.v)}</div>` : ""}</div></details>`; }).join("")}</div>` : '<div class="sec"><h2>No misses in this set.</h2></div>'}
+  ${wrong.length ? `<div class="sec"><h2>Missed (${wrong.length})<small>tap one to see the explanation</small></h2>${wrong.map((id, wi) => { const q = BY[id], a = s.ans[id]; return `<details class="miss ${wi >= 10 ? "hidden xtra" : ""}"><summary>${esc(q.q)}</summary><div class="body">
+    ${a == null ? '<p class="yours">Not answered</p>' : `<p class="yours">Your answer: ${esc(q.o[a])}</p>`}<p class="right">Correct: ${esc(q.o[0])}</p><p>${esc(q.e)}</p>${q.v ? `<div class="verify"><b>Verify:</b> ${esc(q.v)}</div>` : ""}</div></details>`; }).join("")}${wrong.length > 10 ? `<button class="btn alt" id="allm">Show all ${wrong.length} misses</button>` : ""}</div>` : '<div class="sec"><h2>No misses in this set.</h2></div>'}
   <div class="dock" style="position:static">${wrong.length ? '<button class="btn" id="rev">Review these misses now</button>' : ""}<button class="btn alt" id="home">Done</button></div></div>`;
   const rv = $("#rev"); if (rv) rv.onclick = () => beginQuiz({ mode: "review", title: "Review misses", ids: shuf(wrong) });
   $("#home").onclick = leave;
+  const am = $("#allm"); if (am) am.onclick = () => { app.querySelectorAll(".miss.xtra").forEach(d => d.classList.remove("hidden")); am.remove(); };
   window.scrollTo(0, 0);
 }
 
@@ -446,8 +506,8 @@ function viewCards() {
     <div class="stats"><div class="stat"><b>${cc.due}</b><span>due now</span></div><div class="stat"><b>${Math.min(cc.nw, cc.newLeft)}</b><span>new today</span></div><div class="stat"><b>${cc.learned}</b><span>learned</span></div></div></div></div>
   <div class="wrap">
     <div class="sec modes">
-      <button class="mode hi" id="all" ${cc.due + Math.min(cc.nw, cc.newLeft) ? "" : "disabled"}><span class="ic">🂠</span><span><b>Study all decks</b><small>${cc.due + Math.min(cc.nw, cc.newLeft) ? `${cc.due} reviews + ${Math.min(cc.nw, cc.newLeft)} new` : "All caught up. Come back tomorrow."}</small></span><span class="go">›</span></button>
-      <button class="mode" id="add"><span class="ic">＋</span><span><b>Add your own card</b><small>${S.custom.length ? plural(S.custom.length, "card") + " of your own" : "Mnemonics, numbers, things you keep forgetting"}</small></span><span class="go">›</span></button>
+      <button class="mode hi" id="all" ${cc.due + Math.min(cc.nw, cc.newLeft) ? "" : "disabled"}><span class="ic">${ICON.cards}</span><span><b>Study all decks</b><small>${cc.due + Math.min(cc.nw, cc.newLeft) ? `${cc.due} reviews + ${Math.min(cc.nw, cc.newLeft)} new` : "All caught up. Come back tomorrow."}</small></span><span class="go">${ICON.chev}</span></button>
+      <button class="mode" id="add"><span class="ic">${ICON.plus}</span><span><b>Add your own card</b><small>${S.custom.length ? plural(S.custom.length, "card") + " of your own" : "Mnemonics, numbers, things you keep forgetting"}</small></span><span class="go">${ICON.chev}</span></button>
     </div>
     <div class="sec"><h2>Decks by domain</h2><div class="dom">${DOMS.map(([c, n]) => { const k = cardCounts(c), t = deck(c).length;
       return `<button class="drow" data-d="${c}"><span class="nm">${esc(n)}</span><span class="pc">${k.due} due · ${k.learned}/${t} learned</span><span class="bar"><i class="a" style="width:${t ? k.learned / t * 100 : 0}%"></i></span></button>`; }).join("")}</div></div>
@@ -485,21 +545,33 @@ function renderCard() {
   const s = fsess;
   if (!s.q.length) return cardsDone();
   const c = cardBy(s.q[0]); if (!c) { s.q.shift(); return renderCard(); }
-  const st0 = S.cards[c.id], isNew = !st0;
-  const prev = r => ivlLabel(schedule(st0, r).ivl);
-  app.innerHTML = `<div class="qbar"><div class="wrap"><button class="ib" id="quit" aria-label="Exit">✕</button><span class="ttl">${esc(s.title)}</span><span class="clock">${s.q.length} left</span></div></div>
-  <div class="prog"><i style="width:${s.done / (s.done + s.q.length) * 100}%"></i></div>
-  <div class="wrap"><div class="meta"><span class="tag">${esc(DN[c.d])}</span>${isNew ? '<span class="tag case">New</span>' : ""}${c.mine ? '<span class="tag">Your card</span>' : ""}</div>
-  <div class="fc"><div class="fcard"><div class="front">${esc(c.f)}</div>
-    ${s.shown ? `<div class="back"><div class="ans">${esc(c.a)}</div>${c.e ? `<div class="exp">${esc(c.e)}</div>` : ""}${c.v ? `<div class="verify"><b>Verify:</b> ${esc(c.v)}</div>` : ""}</div>` : `<p class="muted small" style="margin-top:auto">Say the answer to yourself, then reveal it.</p>`}
+  const isNew = !S.cards[c.id];
+  s.shown = false;
+  app.innerHTML = `<div class="qbar"><div class="wrap"><button class="ib" id="quit" aria-label="Exit">${ICON.close}</button>
+    <span class="ttl"><b>${esc(s.title)}</b><span>${plural(s.q.length, "card")} left</span></span><span class="score" style="color:var(--mute)">${s.done} done</span></div>
+    <div class="prog"><i style="width:${s.done / (s.done + s.q.length) * 100}%"></i></div></div>
+  <div class="wrap"><div class="meta"><span class="tag">${esc(DN[c.d])}</span>${isNew ? '<span class="tag new">New</span>' : ""}${c.mine ? '<span class="tag case">Your card</span>' : ""}</div>
+  <div class="fc"><div class="flip" id="flip" role="button" tabindex="0" aria-label="Reveal the answer">
+    <div class="face front"><div class="q">${esc(c.f)}</div><div class="tap">${ICON.tap} Say the answer to yourself, then tap to flip</div></div>
+    <div class="face back" aria-live="polite"><div class="qs">${esc(c.f)}</div><div class="ans">${esc(c.a)}</div>${c.e ? `<div class="exp">${esc(c.e)}</div>` : ""}${c.v ? `<div class="verify"><b>Verify:</b> ${esc(c.v)}</div>` : ""}</div>
   </div></div>
-  <div class="dock">${s.shown ? `<div class="rate">
-      <button class="r1" data-r="1">Again<small>${prev(1)}</small></button><button class="r2" data-r="2">Hard<small>${prev(2)}</small></button>
-      <button class="r3" data-r="3">Good<small>${prev(3)}</small></button><button class="r4" data-r="4">Easy<small>${prev(4)}</small></button></div>`
-    : `<button class="btn" id="show" style="margin:0">Show answer</button>`}</div></div>`;
+  <div class="dock" id="cdock"></div></div>`;
   $("#quit").onclick = () => { fsess = null; document.body.classList.remove("focus"); route(); };
-  const sh = $("#show"); if (sh) sh.onclick = () => { s.shown = true; renderCard(); };
-  app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => rate(c.id, +b.dataset.r, isNew));
+  const flip = $("#flip");
+  flip.onclick = () => !s.shown && reveal();
+  flip.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && !s.shown) { e.preventDefault(); e.stopPropagation(); reveal(); } };
+  function reveal() { s.shown = true; flip.classList.add("on"); flip.removeAttribute("role"); flip.removeAttribute("tabindex"); dock(); }
+  function dock() {
+    const d = $("#cdock"), st0 = S.cards[c.id], prev = r => ivlLabel(schedule(st0, r).ivl);
+    d.innerHTML = s.shown ? `<div class="rate">
+      <button class="r1" data-r="1">Again<small>${prev(1)}</small></button><button class="r2" data-r="2">Hard<small>${prev(2)}</small></button>
+      <button class="r3" data-r="3">Good<small>${prev(3)}</small></button><button class="r4" data-r="4">Easy<small>${prev(4)}</small></button></div>
+      <div class="hint">How well did you know it? Keys 1–4</div>`
+      : `<button class="btn" id="show" style="margin:0">Show answer</button><div class="hint">Space or Enter to flip</div>`;
+    const sh = $("#show"); if (sh) sh.onclick = reveal;
+    d.querySelectorAll("[data-r]").forEach(b => b.onclick = () => rate(c.id, +b.dataset.r, isNew));
+  }
+  dock();
 }
 function rate(id, r, isNew) {
   const s = fsess;
@@ -511,11 +583,12 @@ function rate(id, r, isNew) {
 }
 function cardsDone() {
   const s = fsess; fsess = null;
-  app.innerHTML = `<div class="top"><div class="wrap"><div class="big">✓</div><p>${plural(s.done, "card")} reviewed${s.again ? ` · ${s.again} relearned` : ""}. Nice work.</p></div></div>
-  <div class="wrap"><div class="box small" style="margin-top:20px"><p>Cards you marked Good or Easy will come back in a few days, then at longer and longer gaps. Missed ones come back sooner.</p></div><button class="btn" id="home">Done</button></div>`;
+  app.innerHTML = `<div class="top"><div class="wrap"><p class="eyebrow">Flashcards</p></div></div>
+  <div class="wrap"><div class="card result">${ring(1, 88, 8, ICON.check, "", "ok")}<div><h2>Session complete</h2><p>${plural(s.done, "card")} reviewed${s.again ? ` · ${s.again} relearned` : ""}.</p></div></div>
+  <div class="box small" style="margin-top:16px"><p>Cards you rated Good or Easy come back in a few days, then at longer and longer gaps. Missed ones come back sooner, so the hard material gets the most practice.</p></div>
+  <button class="btn" id="home">Done</button></div>`;
   $("#home").onclick = () => { document.body.classList.remove("focus"); route(); };
 }
-
 /* ---------- Guide tab ---------- */
 let guideTerm = "";
 function viewGuide(anchor) {

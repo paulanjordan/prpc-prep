@@ -1,12 +1,12 @@
 # PRPC Prep
 
-A study app for the Herman & Wallace **Pelvic Rehabilitation Practitioner Certification (PRPC)** exam. It's a web app that installs on a phone or laptop and works offline. No account is needed, and all progress is stored on the device.
+A calm, focused study app for the Herman & Wallace **Pelvic Rehabilitation Practitioner Certification (PRPC)** exam. It's a web app that installs on a phone or laptop and works offline. No account is needed, and all progress is stored on the device.
 
 ## What's inside
 
 | Tab | What it does |
 |---|---|
-| **Today** | Countdown to your exam window, daily question and flashcard goals, streak, the 12-week study plan from the guide (counted back from your exam date, with checkboxes), mastery by domain, and an 8-week activity map |
+| **Today** | One suggested next step chosen by what's left today, progress toward your daily question and flashcard goals, an "Up next" list, the current week of the 12-week study plan (the full plan with checkboxes expands below), streak, mastery by domain and an 8-week activity map |
 | **Quiz** | 819 practice questions across all 8 domains. Practice by domain, a random mix or case questions only. Unseen questions come first, and you can review your misses |
 | **Cards** | Spaced-repetition flashcards built from the recall questions, plus cards you add yourself. Rate each card Again, Hard, Good or Easy |
 | **Exam** | 150-question, 4-hour mock exam weighted like the blueprint (~28% cases), with flag/return, a question grid, resume-later and a results breakdown by domain. A 75-question half exam is also available |
