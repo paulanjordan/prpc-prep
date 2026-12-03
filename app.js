@@ -158,7 +158,7 @@ function streak() {
 }
 
 /* ---------- sheets ---------- */
-function open(html, bind) { panel.innerHTML = html; sheet.classList.add("on"); bind && bind(); const f = panel.querySelector("button,input"); f && f.focus(); }
+function open(html, bind) { panel.innerHTML = html; sheet.classList.add("on"); bind && bind(); panel.scrollTop = 0; const f = panel.querySelector("button,input"); f && f.focus({ preventScroll: true }); }
 function close() { sheet.classList.remove("on"); }
 sheet.addEventListener("click", e => { if (e.target === sheet) close(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && sheet.classList.contains("on")) close(); });
@@ -420,13 +420,12 @@ function render() {
       if (reveal) { if (k === 0) { cl = "ok"; mark = ICON.check; } else if (k === chosen) { cl = "no"; mark = ICON.x; } else cl = "dim"; }
       else if (k === chosen) cl = "sel";
       return `<button class="opt ${cl}" data-k="${k}" ${reveal ? "disabled" : ""}><span class="bub">${L[i]}</span><span class="t">${esc(q.o[k])}</span><span class="st">${mark}</span></button>`; }).join("")}</div>
-    ${reveal ? `<div class="fb ${chosen === 0 ? "good" : "bad"}"><div class="v">${chosen === 0 ? ICON.check + "Correct" : ICON.x + "Not quite. The answer is " + L[o.indexOf(0)] + "."}</div><p>${esc(q.e)}</p>${q.v ? `<div class="verify"><b>Verify:</b> ${esc(q.v)}</div>` : ""}<div class="more"><a href="#guide/${ANCHOR[q.d]}" id="rdg">Read the ${esc(DN[q.d])} section</a></div></div>` : ""}
+    ${reveal ? `<div class="fb ${chosen === 0 ? "good" : "bad"}"><div class="v">${chosen === 0 ? ICON.check + "Correct" : ICON.x + "Not quite. The answer is " + L[o.indexOf(0)] + "."}</div><p>${esc(q.e)}</p>${q.v ? `<div class="verify"><b>Verify:</b> ${esc(q.v)}</div>` : ""}<div class="more"><a href="#guide/${ANCHOR[q.d]}" data-peek="${q.id}">Read about this in the study guide</a></div></div>` : ""}
     <div class="dock"><div class="row">${ex ? `<button class="btn alt grow" id="prev" ${s.i ? "" : "disabled"}>Back</button>` : ""}
       <button class="btn grow" id="next" ${!ex && !reveal ? "disabled" : ""}>${s.i === n - 1 ? (ex ? "Submit exam" : "See results") : "Next"}</button></div>
       <div class="hint">Press 1–4 to answer · Enter for next</div></div></div>`;
   app.querySelectorAll(".opt").forEach(b => b.onclick = () => pick(+b.dataset.k));
   $("#quit").onclick = quit;
-  const rg = $("#rdg"); if (rg) rg.onclick = e => { e.preventDefault(); guidePeek(ANCHOR[q.d]); };
   $("#next").onclick = () => { if (s.i === n - 1) { ex ? submitSheet() : finish(); } else { s.i++; ex && save(); render(); window.scrollTo(0, 0); } };
   if (ex) {
     $("#prev").onclick = () => { s.i--; render(); window.scrollTo(0, 0); };
@@ -491,7 +490,7 @@ function finish() {
   <div class="wrap"><div class="card result">${ring(pct / 100, 96, 9, pct + "%", "", pct >= 70 ? "ok" : "")}<div><h2>${right.length} of ${ids.length} right</h2><p>${ex ? "Time used " + fmt(total - s.left) + ". " : ""}${pct >= 80 ? "Excellent." : pct >= 65 ? "Solid. Review the misses below." : "Every miss is a lesson. Review them below."}</p></div></div><div class="sec"><h2>By domain</h2><div class="dom">${byD.map(x => `<div class="drow"><span class="nm">${esc(x.n)}</span><span class="pc">${x.r}/${x.t} · ${Math.round(x.r / x.t * 100)}%</span><span class="bar"><i class="a" style="width:${x.r / x.t * 100}%"></i><i class="w" style="width:${(x.t - x.r) / x.t * 100}%"></i></span></div>`).join("")}</div>
     ${weakest && byD.length > 1 && weakest.r < weakest.t ? `<p class="small muted">Weakest here: <b>${esc(weakest.n)}</b>. <a href="#guide/${ANCHOR[weakest.c]}">Reread that section</a>.</p>` : ""}</div>
   ${wrong.length ? `<div class="sec"><h2>Missed (${wrong.length})<small>tap one to see the explanation</small></h2>${wrong.map((id, wi) => { const q = BY[id], a = s.ans[id]; return `<details class="miss ${wi >= 10 ? "hidden xtra" : ""}"><summary>${esc(q.q)}</summary><div class="body">
-    ${a == null ? '<p class="yours">Not answered</p>' : `<p class="yours">Your answer: ${esc(q.o[a])}</p>`}<p class="right">Correct: ${esc(q.o[0])}</p><p>${esc(q.e)}</p>${q.v ? `<div class="verify"><b>Verify:</b> ${esc(q.v)}</div>` : ""}</div></details>`; }).join("")}${wrong.length > 10 ? `<button class="btn alt" id="allm">Show all ${wrong.length} misses</button>` : ""}</div>` : '<div class="sec"><h2>No misses in this set.</h2></div>'}
+    ${a == null ? '<p class="yours">Not answered</p>' : `<p class="yours">Your answer: ${esc(q.o[a])}</p>`}<p class="right">Correct: ${esc(q.o[0])}</p><p>${esc(q.e)}</p>${q.v ? `<div class="verify"><b>Verify:</b> ${esc(q.v)}</div>` : ""}<p class="small"><a href="#guide" data-peek="${q.id}">Read about this in the study guide</a></p></div></details>`; }).join("")}${wrong.length > 10 ? `<button class="btn alt" id="allm">Show all ${wrong.length} misses</button>` : ""}</div>` : '<div class="sec"><h2>No misses in this set.</h2></div>'}
   <div class="dock" style="position:static">${wrong.length ? '<button class="btn" id="rev">Review these misses now</button>' : ""}<button class="btn alt" id="home">Done</button></div></div>`;
   const rv = $("#rev"); if (rv) rv.onclick = () => beginQuiz({ mode: "review", title: "Review misses", ids: shuf(wrong) });
   $("#home").onclick = leave;
@@ -553,7 +552,7 @@ function renderCard() {
   <div class="wrap"><div class="meta"><span class="tag">${esc(DN[c.d])}</span>${isNew ? '<span class="tag new">New</span>' : ""}${c.mine ? '<span class="tag case">Your card</span>' : ""}</div>
   <div class="fc"><div class="flip" id="flip" role="button" tabindex="0" aria-label="Reveal the answer">
     <div class="face front"><div class="q">${esc(c.f)}</div><div class="tap">${ICON.tap} Say the answer to yourself, then tap to flip</div></div>
-    <div class="face back" aria-live="polite"><div class="qs">${esc(c.f)}</div><div class="ans">${esc(c.a)}</div>${c.e ? `<div class="exp">${esc(c.e)}</div>` : ""}${c.v ? `<div class="verify"><b>Verify:</b> ${esc(c.v)}</div>` : ""}</div>
+    <div class="face back" aria-live="polite"><div class="qs">${esc(c.f)}</div><div class="ans">${esc(c.a)}</div>${c.e ? `<div class="exp">${esc(c.e)}</div>` : ""}${c.v ? `<div class="verify"><b>Verify:</b> ${esc(c.v)}</div>` : ""}${c.id.startsWith("q:") ? `<a class="small" style="margin-top:auto" href="#guide" data-peek="${esc(c.id.slice(2))}">Read about this in the study guide</a>` : ""}</div>
   </div></div>
   <div class="dock" id="cdock"></div></div>`;
   $("#quit").onclick = () => { fsess = null; document.body.classList.remove("focus"); route(); };
@@ -644,14 +643,87 @@ function searchGuide() {
   cnt.textContent = hits ? `${(hits === 1 ? "1 match" : hits + " matches")} for “${guideTerm}”` : `No matches for “${guideTerm}”`;
   const first = g.querySelector("mark"); if (first) first.scrollIntoView({ block: "center" });
 }
-function guidePeek(anchor) {
-  // open the guide section in a sheet without losing the quiz
-  const tmp = document.createElement("div"); tmp.innerHTML = GUIDE;
-  const h = tmp.querySelector("#" + CSS.escape(anchor)); if (!h) return;
-  let html = h.outerHTML, el = h.nextElementSibling;
-  while (el && el.tagName !== "H2") { html += el.outerHTML; el = el.nextElementSibling; }
-  open(`<div class="guide">${html}</div><button class="btn" id="x">Back to the question</button>`, () => { $("#x").onclick = close; });
+/* ---------- "read about this" deep links ----------
+   Finds the guide passage (bullet, paragraph or table row) that best matches a question,
+   using the question, its correct answer and its explanation. Rare words count more (IDF). */
+const STOP = new Set("the and for with that this from are was were which what when who whom how why does not but its into than then they them their there these those have has had can may might should would will most more less least very also only other such each both all any one two three four five six over under after before during about between within without per via used use using usually often common commonly typically best first next likely following true false correct patient patients clinician therapist answer option question best explains".split(" "));
+const stem = w => w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w;
+const toks = t => (t.toLowerCase().normalize("NFKD").match(/[a-z0-9]+(?:[-–][a-z0-9]+)?/g) || [])
+  .map(w => w.replace(/–/g, "-")).filter(w => (w.length >= 3 || /\d/.test(w) || /^(ic|ui|ed|pe|lr|ra|si)$/.test(w)) && !STOP.has(w)).map(stem);
+let PIDX = null;
+function passageIndex() {
+  if (PIDX) return PIDX;
+  const root = document.createElement("div"); root.innerHTML = GUIDE;
+  const items = [], df = new Map(); let sec = null, secTitle = "";
+  const walk = el => {
+    for (const c of el.children) {
+      if (c.tagName === "H2") { sec = c.id; secTitle = c.textContent; }
+      const leafLi = c.tagName === "LI", isP = c.tagName === "P", isTr = c.tagName === "TR" && c.parentElement.tagName === "TBODY";
+      if ((leafLi || isP || isTr) && sec) {
+        // a bullet's own text, without the nested sub-bullets (those are scored separately)
+        const own = leafLi ? [...c.childNodes].filter(n => !(n.nodeType === 1 && /^(UL|OL)$/.test(n.tagName))).map(n => n.textContent).join(" ") : c.textContent;
+        const tk = toks(own);
+        if (tk.length >= 3) {
+          c.dataset.pi = items.length;
+          const set = new Set(tk);
+          items.push({ sec, set, n: tk.length });
+          for (const w of set) df.set(w, (df.get(w) || 0) + 1);
+        }
+      }
+      walk(c);
+    }
+  };
+  walk(root);
+  const secs = {};
+  for (const h of root.querySelectorAll("h2")) { let html = h.outerHTML, el = h.nextElementSibling; while (el && el.tagName !== "H2") { html += el.outerHTML; el = el.nextElementSibling; } secs[h.id] = { html, title: h.textContent }; }
+  return (PIDX = { items, df, N: items.length, secs });
 }
+const AUX = new Set(["1-exam-facts", "2-what-pelvic-health-prep-says-pelvichealthptprepcom", "12-case-question-strategy-2530-of-items", "13-self-quiz", "14-12-week-plan", "15-resources"]);
+function findPassage(q) {
+  const { items, df, N } = passageIndex(), w = new Map();
+  const add = (text, k) => { for (const t of toks(text)) w.set(t, Math.max(w.get(t) || 0, k)); };
+  add(q.q, 1); add(q.e, 1.5); add(q.o[0], 2);
+  let best = null, bestS = 0;
+  items.forEach((it, i) => {
+    let s = 0;
+    for (const [t, k] of w) if (it.set.has(t)) s += k * Math.log(N / (df.get(t) || 1));
+    s /= Math.pow(it.n, 0.15);
+    if (it.sec === ANCHOR[q.d]) s *= 1.15; else if (AUX.has(it.sec)) s *= 0.6;
+    if (s > bestS) { bestS = s; best = i; }
+  });
+  return bestS >= 6 ? { i: best, sec: items[best].sec, score: bestS } : null;
+}
+function guideFor(q) {
+  const P = passageIndex(), hit = findPassage(q), anchor = hit ? hit.sec : ANCHOR[q.d], sec = P.secs[anchor];
+  if (!sec) return;
+  open(`<div class="peekbar"><span><b>Study guide</b><span>${esc(sec.title)}</span></span><button class="ib" id="x" aria-label="Close">${ICON.close}</button></div>
+    ${hit ? "" : `<p class="small">No single passage matched this question closely, so here's the whole section.</p>`}
+    <div class="guide" id="peek">${sec.html}</div><button class="btn alt" id="x2">${sess ? "Back to the question" : fsess ? "Back to the card" : "Close"}</button>`, () => {
+    $("#x").onclick = $("#x2").onclick = close;
+    if (!hit) return;
+    const el = $(`#peek [data-pi="${hit.i}"]`); if (!el) return;
+    el.classList.add("hit");
+    // mark the correct answer's words inside the passage so long bullets show the exact spot
+    const ans = new Set(toks(q.o[0]));
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+    while (tw.nextNode()) nodes.push(tw.currentNode);
+    for (const nd of nodes) {
+      const parts = nd.nodeValue.split(/([A-Za-z0-9]+(?:[-–][A-Za-z0-9]+)?)/);
+      if (!parts.some((p, i) => i % 2 && ans.has(stem(p.toLowerCase().replace(/–/g, "-"))))) continue;
+      const frag = document.createDocumentFragment();
+      parts.forEach((p, i) => { if (i % 2 && ans.has(stem(p.toLowerCase().replace(/–/g, "-")))) { const m = document.createElement("mark"); m.textContent = p; frag.append(m); } else frag.append(p); });
+      nd.replaceWith(frag);
+    }
+    requestAnimationFrame(() => { panel.scrollTop = el.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop - 80; });
+  });
+}
+// any [data-peek="<question id>"] link opens the matching guide passage
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-peek]"); if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  const q = BY[a.dataset.peek]; q && guideFor(q);
+});
+window.PRPC_findPassage = id => { const h = findPassage(BY[id]); if (!h) return null; const el = document.createElement("div"); el.innerHTML = passageIndex().secs[h.sec].html; const m = el.querySelector(`[data-pi="${h.i}"]`); return { sec: h.sec, score: +h.score.toFixed(1), text: m && m.textContent.slice(0, 220) }; };
 
 /* ---------- boot ---------- */
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(true); });

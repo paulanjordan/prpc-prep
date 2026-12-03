@@ -267,3 +267,12 @@ textarea.field{min-height:90px;resize:vertical}
 
 @media (min-width:720px){.qtext{font-size:20px}.top h1{font-size:34px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* guide peek (deep link from a question) */
+.peekbar{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;gap:10px;background:var(--surface);margin:-10px -20px 4px;padding:12px 20px 10px;border-bottom:1px solid var(--line)}
+.peekbar>span{flex:1;line-height:1.25}.peekbar b{display:block;font-size:12.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.peekbar>span>span{font-size:15px;font-weight:600}
+@media (min-width:720px){.peekbar{top:-22px;margin-top:-22px;padding-top:18px}}
+.guide .hit{background:var(--accentSoft);border-radius:8px;box-shadow:0 0 0 6px var(--accentSoft);animation:glow 1.6s ease 1}
+.guide tr.hit td{background:var(--accentSoft)}
+@keyframes glow{0%{box-shadow:0 0 0 6px var(--accentSoft),0 0 0 9px var(--accent)}100%{box-shadow:0 0 0 6px var(--accentSoft),0 0 0 9px transparent}}
