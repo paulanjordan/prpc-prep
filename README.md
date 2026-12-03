@@ -22,7 +22,7 @@ It's a static site with no build step. Serve the folder with any static host, fo
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-To use it on your phone, host it on any static host (GitHub Pages, Netlify, Vercel). Then open it in Safari or Chrome and choose **Add to Home Screen** / **Install app**.
+To use it on your phone, host it. This repo deploys to **GitHub Pages** through `.github/workflows/pages.yml` on every push to `main`. It needs a one-time setup: **Settings → Pages → Source: GitHub Actions**. Pages on a private repo requires GitHub Pro; otherwise make the repo public. Then open it in Safari or Chrome and choose **Add to Home Screen** / **Install app**.
 
 ## Your data
 
