@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2a7a6f"/>
+  <circle cx="256" cy="232" r="132" fill="none" stroke="#e3f2ee" stroke-width="26" opacity=".55"/>
+  <path d="M256 100a132 132 0 0 1 128 99" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+  <path d="M192 236l44 44 88-96" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="256" y="452" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="72" fill="#ffffff" letter-spacing="8">PRPC</text>
+</svg>
