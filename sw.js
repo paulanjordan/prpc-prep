@@ -1,5 +1,5 @@
 // Offline support: cache the app shell and study content; refresh in the background.
-const CACHE = "prpc-prep-v2";
+const CACHE = "prpc-prep-v4";
 const FILES = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "data/questions.json", "data/guide.html",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

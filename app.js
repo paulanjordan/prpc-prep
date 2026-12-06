@@ -730,7 +730,12 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) save(
 Promise.all([fetch("data/questions.json").then(r => { if (!r.ok) throw 0; return r.json(); }), fetch("data/guide.html").then(r => { if (!r.ok) throw 0; return r.text(); })])
   .then(([q, g]) => {
     Q = q; BY = Object.fromEntries(Q.map(x => [x.id, x])); GUIDE = g;
-    if (S.cur && !S.cur.ids.every(id => BY[id])) S.cur = null;
+    if (S.cur) { // drop questions that were removed from the bank, keep the rest of an exam in progress
+      const c = S.cur, cur = c.ids[c.i]; c.ids = c.ids.filter(id => BY[id]); c.flags = (c.flags || []).filter(id => BY[id]);
+      for (const k of ["ans", "done", "ord"]) for (const id in c[k] || {}) if (!BY[id]) delete c[k][id];
+      c.i = Math.max(0, Math.min(c.ids.indexOf(cur) >= 0 ? c.ids.indexOf(cur) : c.i, c.ids.length - 1));
+      if (!c.ids.length) S.cur = null;
+    }
     route();
   })
   .catch(() => { app.innerHTML = `<div class="top"><div class="wrap"><h1>PRPC Prep</h1><p>The study content didn't load. Check your connection and reopen the app.</p></div></div>`; });

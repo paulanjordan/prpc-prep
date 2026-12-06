@@ -7,7 +7,7 @@ A calm, focused study app for the Herman & Wallace **Pelvic Rehabilitation Pract
 | Tab | What it does |
 |---|---|
 | **Today** | One suggested next step chosen by what's left today, progress toward your daily question and flashcard goals, an "Up next" list, the current week of the 12-week study plan (the full plan with checkboxes expands below), streak, mastery by domain and an 8-week activity map |
-| **Quiz** | 819 practice questions across all 8 domains. Practice by domain, a random mix or case questions only. Unseen questions come first, and you can review your misses |
+| **Quiz** | 797 practice questions across all 8 domains. Practice by domain, a random mix or case questions only. Unseen questions come first, and you can review your misses |
 | **Cards** | Spaced-repetition flashcards built from the recall questions, plus cards you add yourself. Rate each card Again, Hard, Good or Easy |
 | **Exam** | 150-question, 4-hour mock exam weighted like the blueprint (~28% cases), with flag/return, a question grid, resume-later and a results breakdown by domain. A 75-question half exam is also available |
 | **Guide** | The full PRPC Study Guide with section jump chips, search with highlighting, and a Quiz/Flashcards button on every domain section |
